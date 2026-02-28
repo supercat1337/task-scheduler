@@ -1,0 +1,58 @@
+{
+    "name": "task-scheduler",
+    "version": "1.0.0",
+    "description": "Cron-like task scheduler with queue and heartbeat",
+    "type": "module",
+    "main": "src/index.js",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/supercat1337/task-scheduler.git"
+    },
+    "bin": {
+        "task-scheduler": "./src/cli/index.js"
+    },
+    "scripts": {
+        "start": "node src/cli/index.js start",
+        "test": "c8 ava",
+        "coverage": "c8 ava && c8 report --reporter=html",
+        "lint": "eslint src",
+        "format": "prettier --write src"
+    },
+    "keywords": [
+        "cron",
+        "scheduler",
+        "queue",
+        "sqlite"
+    ],
+    "ava": {
+        "files": [
+            "tests/**/*.test.js"
+        ],
+        "concurrency": 1,
+        "failFast": false,
+        "environmentVariables": {
+            "NODE_ENV": "test"
+        }
+    },
+    "author": "supercat1337",
+    "license": "MIT",
+    "devDependencies": {
+        "@types/better-sqlite3": "^7.6.13",
+        "@types/express": "^5.0.6",
+        "@types/node": "^25.3.2",
+        "ava": "^6.4.1",
+        "c8": "^11.0.0",
+        "eslint": "^10.0.2",
+        "prettier": "^3.8.1",
+        "sinon": "^21.0.1"
+    },
+    "dependencies": {
+        "better-sqlite3": "^12.6.2",
+        "chalk": "^5.6.2",
+        "commander": "^14.0.3",
+        "cron-parser": "^5.5.0",
+        "enquirer": "^2.4.1",
+        "express": "^5.2.1",
+        "p-queue": "^9.1.0"
+    }
+}
