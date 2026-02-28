@@ -1,6 +1,8 @@
-# Task Scheduler
+# ⏰ Task Scheduler
 
 A robust, production-ready task scheduler for Node.js applications with advanced queue management, heartbeat monitoring, and SQLite persistence.
+
+---
 
 ## Why another scheduler?
 
@@ -14,42 +16,46 @@ While traditional cron is great for simple periodic tasks, it lacks:
 
 This scheduler fills those gaps with a simple, yet powerful, job queue system built on top of cron expressions.
 
+---
+
 ## Features
 
-- ⏰ **Cron-based scheduling** – standard cron expressions for each task
-- 🔀 **Two task types**:
-    - `parallel` – run concurrently with other parallel tasks (limited by a configurable pool)
-    - `exclusive` – runs alone, blocking all other tasks
-- 📊 **Per-task limits**:
-    - `maxConcurrent` – maximum simultaneous instances of the same task
-    - `minInterval` – minimum time between starts of the same task
-    - `overlapPolicy` – `skip` (ignore new trigger) or `queue` (wait for slot)
-- 💓 **Heartbeat support** – scripts can send periodic signals; if missing, task is killed
-- ⏱️ **Timeout control** – per-task timeout with graceful SIGTERM → SIGKILL fallback
-- 🗃️ **SQLite storage** – all tasks and run history are persisted
-- 🖥️ **Command-line interface** – manage tasks, view runs, start the daemon
-- 🌐 **REST API & Web UI** (planned) – separate applications for remote management
+- ⏰ **Cron-based scheduling** – standard cron expressions for each task  
+- 🔀 **Two task types**:  
+  - `parallel` – run concurrently with other parallel tasks (limited by a configurable pool)  
+  - `exclusive` – runs alone, blocking all other tasks  
+- 📊 **Per-task limits**:  
+  - `maxConcurrent` – maximum simultaneous instances of the same task  
+  - `minInterval` – minimum time between starts of the same task  
+  - `overlapPolicy` – `skip` (ignore new trigger) or `queue` (wait for slot)  
+- 💓 **Heartbeat support** – scripts can send periodic signals; if missing, task is killed  
+- ⏱️ **Timeout control** – per-task timeout with graceful SIGTERM → SIGKILL fallback  
+- 🗃️ **SQLite storage** – all tasks and run history are persisted  
+- 🖥️ **Command-line interface** – manage tasks, view runs, start the daemon  
+- 🌐 **REST API & Web UI** (planned) – separate applications for remote management  
+
+---
 
 ## Installation
 
+```bash
 # Clone the repository
-
 git clone https://github.com/supercat1337/task-scheduler.git
 cd task-scheduler
 
 # Install dependencies
-
 npm install
 
 # Link the package globally
-
 npm link
 
 # Now you can use the `task-scheduler` command from anywhere
-
 task-scheduler --help
+```
 
 Or run directly via `npx` (if published) – but we'll assume local installation for now.
+
+---
 
 ## Quick Start
 
@@ -103,12 +109,14 @@ npx task-scheduler task show 1
 npx task-scheduler run list --task-id 1
 ```
 
+---
+
 ## Task Configuration
 
 Each task stored in the `tasks` table has the following fields:
 
 | Field                     | Type     | Description                                        |
-| ------------------------- | -------- | -------------------------------------------------- |
+|---------------------------|----------|----------------------------------------------------|
 | `id`                      | integer  | Auto-generated primary key                         |
 | `name`                    | text     | Human-readable name                                |
 | `cron`                    | text     | Standard cron expression                           |
@@ -123,6 +131,8 @@ Each task stored in the `tasks` table has the following fields:
 | `defaultConfig`           | text     | Default configuration as JSON                      |
 | `lastRunAt`               | datetime | Last time the task was triggered                   |
 | `createdAt` / `updatedAt` | datetime | Timestamps                                         |
+
+---
 
 ## Writing Task Scripts
 
@@ -169,6 +179,8 @@ export default async function run(config) {
 
 > **Note:** Heartbeat is only monitored if the task has `heartbeatInterval` and `heartbeatTimeout` configured (currently not in DB schema – can be added later or via config).
 
+---
+
 ## CLI Reference
 
 ### Global options
@@ -183,7 +195,7 @@ Start the scheduler daemon.
 task-scheduler start [options]
 ```
 
-Options:
+**Options:**
 
 - `--concurrency <number>` – max parallel tasks (default: 4)
 - `--temp-dir <path>` – directory for temporary config files (default: system temp)
@@ -197,7 +209,7 @@ Add a new task (interactive if arguments missing).
 task-scheduler task add [options]
 ```
 
-Options:
+**Options:**
 
 - `-n, --name <name>`
 - `-c, --cron <expression>`
@@ -237,6 +249,8 @@ Enable or disable a task.
 
 List recent runs for a task.
 
+---
+
 ## Architecture Overview
 
 The scheduler consists of several components:
@@ -246,6 +260,8 @@ The scheduler consists of several components:
 - **JobQueue** – manages concurrency, exclusive mode, and per-task limits using `p-queue`
 - **Scheduler** – polls enabled tasks and enqueues due ones based on cron
 - **CLI** – user interface for management and daemon control
+
+---
 
 ## Example Tasks
 
@@ -297,6 +313,8 @@ task-scheduler run list --task-id 1
 
 These examples are also useful for testing and understanding the system.
 
+---
+
 ## HTTP API
 
 The scheduler service can optionally start an HTTP server that provides a RESTful API for managing tasks and viewing runs. This is useful for integrating with a web UI or other external tools.
@@ -321,7 +339,7 @@ All endpoints return JSON. Errors are returned with appropriate HTTP status code
 GET /api/health
 ```
 
-Response:
+**Response:**
 
 ```json
 { "status": "ok" }
@@ -335,7 +353,7 @@ Response:
 GET /api/tasks
 ```
 
-Response: array of [Task](#task-object) objects.
+**Response:** array of [Task](#task-object) objects.
 
 ##### Get a single task
 
@@ -343,7 +361,7 @@ Response: array of [Task](#task-object) objects.
 GET /api/tasks/:id
 ```
 
-Response: a [Task](#task-object) object.
+**Response:** a [Task](#task-object) object.
 
 ##### Create a new task
 
@@ -351,7 +369,7 @@ Response: a [Task](#task-object) object.
 POST /api/tasks
 ```
 
-Request body (all fields optional except those marked required):
+**Request body** (all fields optional except those marked required):
 
 - `name` (string, required)
 - `cron` (string, required) – cron expression, ignored if `manualOnly` is true
@@ -367,7 +385,7 @@ Request body (all fields optional except those marked required):
 - `note` (string or null, default null)
 - `manualOnly` (number, default 0) – `1` means the task will never be automatically scheduled (can only be run manually)
 
-Response: `{ "id": number }` with HTTP 201.
+**Response:** `{ "id": number }` with HTTP 201.
 
 ##### Update a task
 
@@ -375,9 +393,9 @@ Response: `{ "id": number }` with HTTP 201.
 PATCH /api/tasks/:id
 ```
 
-Request body: any subset of the fields from [create](#create-a-new-task). The fields `id`, `createdAt`, `updatedAt`, `lastRunAt` are ignored.
+**Request body:** any subset of the fields from [create](#create-a-new-task). The fields `id`, `createdAt`, `updatedAt`, `lastRunAt` are ignored.
 
-Response: `{ "success": true }` with HTTP 200.
+**Response:** `{ "success": true }` with HTTP 200.
 
 ##### Delete a task
 
@@ -385,7 +403,7 @@ Response: `{ "success": true }` with HTTP 200.
 DELETE /api/tasks/:id
 ```
 
-Response: `{ "success": true }` with HTTP 200.
+**Response:** `{ "success": true }` with HTTP 200.
 
 ##### Manually run a task
 
@@ -393,9 +411,9 @@ Response: `{ "success": true }` with HTTP 200.
 POST /api/tasks/:id/run
 ```
 
-Optional request body: a configuration object to merge with the task's `defaultConfig`.
+**Optional request body:** a configuration object to merge with the task's `defaultConfig`.
 
-Response: `{ "runId": number }` with HTTP 202. The task will be enqueued for execution.
+**Response:** `{ "runId": number }` with HTTP 202. The task will be enqueued for execution.
 
 #### Runs
 
@@ -405,7 +423,7 @@ Response: `{ "runId": number }` with HTTP 202. The task will be enqueued for exe
 GET /api/runs/:id
 ```
 
-Response: a [Run](#run-object) object.
+**Response:** a [Run](#run-object) object.
 
 ##### List runs for a task
 
@@ -413,11 +431,11 @@ Response: a [Run](#run-object) object.
 GET /api/tasks/:taskId/runs?limit=20
 ```
 
-Query parameter:
+**Query parameter:**
 
 - `limit` (optional, default 20) – maximum number of runs to return.
 
-Response: array of [Run](#run-object) objects, most recent first.
+**Response:** array of [Run](#run-object) objects, most recent first.
 
 ### Data Objects
 
@@ -464,6 +482,8 @@ Response: array of [Run](#run-object) objects, most recent first.
 ### CORS
 
 The API server is configured to accept cross-origin requests (CORS enabled) so that a web client hosted on a different origin can interact with it.
+
+---
 
 ## License
 
